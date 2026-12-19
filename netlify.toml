@@ -1,0 +1,22 @@
+[build]
+  command = "unzip -oq 'muntasir-azim-portfolio-final (1).zip' -d . && npm ci --prefix muntasir-azim-portfolio && npm run build --prefix muntasir-azim-portfolio"
+  publish = "muntasir-azim-portfolio/dist"
+
+[build.environment]
+  NODE_VERSION = "22.24.0"
+
+[[headers]]
+  for = "/assets/*"
+  [headers.values]
+    Cache-Control = "public, max-age=31536000, immutable"
+
+[[headers]]
+  for = "/images/*"
+  [headers.values]
+    Cache-Control = "public, max-age=604800"
+
+[[headers]]
+  for = "/*"
+  [headers.values]
+    X-Content-Type-Options = "nosniff"
+    Referrer-Policy = "strict-origin-when-cross-origin"
