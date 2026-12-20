@@ -1,35 +1,28 @@
-import { Suspense, lazy, useEffect, useState } from 'react'
+import { useEffect, useState } from 'react'
 import { Route, Routes, useLocation } from 'react-router-dom'
 import { AnimatePresence, MotionConfig, motion } from 'motion/react'
 import Navbar from './components/Navbar'
 import Footer from './components/Footer'
 import WhatsAppButton from './components/WhatsAppButton'
 import BackToTop from './components/BackToTop'
-import PageTransition from './components/PageTransition'
 import { useLang } from './context/LanguageContext'
 
-const Home = lazy(() => import('./pages/Home'))
-const About = lazy(() => import('./pages/About'))
-const Services = lazy(() => import('./pages/Services'))
-const Projects = lazy(() => import('./pages/Projects'))
-const SocialAccounts = lazy(() => import('./pages/SocialAccounts'))
-const FAQ = lazy(() => import('./pages/FAQ'))
-const NotFound = lazy(() => import('./pages/NotFound'))
+// Keep route components in the main bundle. This avoids lazy-chunk/Suspense
+// timing issues during client-side navigation and makes page changes reliable.
+import Home from './pages/Home'
+import About from './pages/About'
+import Services from './pages/Services'
+import Projects from './pages/Projects'
+import SocialAccounts from './pages/SocialAccounts'
+import FAQ from './pages/FAQ'
+import NotFound from './pages/NotFound'
 
 function ScrollToTop() {
   const { pathname } = useLocation()
-  useEffect(() => window.scrollTo(0, 0), [pathname])
+  useEffect(() => {
+    window.scrollTo({ top: 0, left: 0, behavior: 'instant' })
+  }, [pathname])
   return null
-}
-
-function Spinner() {
-  const { t } = useLang()
-  return (
-    <div role="status" className="grid min-h-[50vh] place-items-center">
-      <span className="h-10 w-10 animate-spin rounded-full border-4" style={{ borderColor: 'var(--border)', borderTopColor: 'var(--brand-1)' }} />
-      <span className="sr-only">{t.common.loading}</span>
-    </div>
-  )
 }
 
 /** Short branded splash on first load, removed once the page is ready. */
@@ -40,7 +33,10 @@ function Splash() {
     if (document.readyState === 'complete') finish()
     else window.addEventListener('load', finish, { once: true })
     const fallback = setTimeout(() => setDone(true), 1800)
-    return () => clearTimeout(fallback)
+    return () => {
+      window.removeEventListener('load', finish)
+      clearTimeout(fallback)
+    }
   }, [])
   return (
     <AnimatePresence>
@@ -67,8 +63,8 @@ function Splash() {
 }
 
 export default function App() {
-  const location = useLocation()
   const { t } = useLang()
+
   return (
     <MotionConfig reducedMotion="user">
       <Splash />
@@ -76,21 +72,15 @@ export default function App() {
       <ScrollToTop />
       <Navbar />
       <main id="main" tabIndex={-1} style={{ outline: 'none', minHeight: '60vh' }}>
-        <Suspense fallback={<Spinner />}>
-          <AnimatePresence mode="wait" initial={false}>
-            <PageTransition key={location.pathname}>
-              <Routes location={location}>
-                <Route path="/" element={<Home />} />
-                <Route path="/about" element={<About />} />
-                <Route path="/services" element={<Services />} />
-                <Route path="/projects" element={<Projects />} />
-                <Route path="/social-accounts" element={<SocialAccounts />} />
-                <Route path="/faq" element={<FAQ />} />
-                <Route path="*" element={<NotFound />} />
-              </Routes>
-            </PageTransition>
-          </AnimatePresence>
-        </Suspense>
+        <Routes>
+          <Route path="/" element={<Home />} />
+          <Route path="/about" element={<About />} />
+          <Route path="/services" element={<Services />} />
+          <Route path="/projects" element={<Projects />} />
+          <Route path="/social-accounts" element={<SocialAccounts />} />
+          <Route path="/faq" element={<FAQ />} />
+          <Route path="*" element={<NotFound />} />
+        </Routes>
       </main>
       <Footer />
       <WhatsAppButton />
