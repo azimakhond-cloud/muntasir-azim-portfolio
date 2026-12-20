@@ -1,0 +1,3 @@
+# SPA fallback: any route not matched by a real file serves the app.
+# Pre-rendered route files (e.g. /about/index.html) are served first.
+/*    /index.html   200

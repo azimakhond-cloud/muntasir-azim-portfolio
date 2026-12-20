@@ -1,10 +1,11 @@
 [build]
-  command = "unzip -oq 'muntasir-azim-portfolio-final (1).zip' -d . && cd muntasir-azim-portfolio && npm ci && npm run build"
-  publish = "muntasir-azim-portfolio/dist"
+  command = "npm run build"
+  publish = "dist"
 
 [build.environment]
-  NODE_VERSION = "22.24.0"
+  NODE_VERSION = "22"
 
+# Long cache for hashed build assets and images
 [[headers]]
   for = "/assets/*"
   [headers.values]

@@ -1,0 +1,150 @@
+@import "tailwindcss";
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+@theme {
+  --font-display: "Bricolage Grotesque", "Hind Siliguri", system-ui, sans-serif;
+  --font-body: "Inter", "Hind Siliguri", system-ui, sans-serif;
+}
+
+/* ---------- Design tokens ---------- */
+:root {
+  --bg: #f5f6fb;
+  --surface: #ffffff;
+  --surface-2: #eceffa;
+  --text: #0e1330;
+  --muted: #4f587a;
+  --border: rgba(14, 19, 48, 0.12);
+  --accent-1: #6d28d9; /* purple */
+  --accent-2: #1d4ed8; /* electric blue (text-safe) */
+  --brand-1: #7c3aed;
+  --brand-2: #2f5bff;
+  --grad: linear-gradient(120deg, var(--brand-1), var(--brand-2));
+  --shadow: 0 1px 2px rgba(14, 19, 48, 0.06), 0 12px 32px -12px rgba(14, 19, 48, 0.18);
+  --focus: #2f5bff;
+  color-scheme: light;
+}
+.dark {
+  --bg: #080c1c;
+  --surface: #10162e;
+  --surface-2: #171f3f;
+  --text: #eef0ff;
+  --muted: #a6aed0;
+  --border: rgba(255, 255, 255, 0.12);
+  --accent-1: #b79cff;
+  --accent-2: #8aa4ff;
+  --shadow: 0 1px 2px rgba(0, 0, 0, 0.4), 0 16px 40px -14px rgba(0, 0, 0, 0.6);
+  --focus: #8aa4ff;
+  color-scheme: dark;
+}
+
+@layer base {
+html { scroll-behavior: smooth; }
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--font-body);
+  line-height: 1.65;
+  overflow-x: hidden;
+  -webkit-font-smoothing: antialiased;
+}
+html[lang="bn"] body { font-family: "Hind Siliguri", var(--font-body); line-height: 1.8; }
+h1, h2, h3, h4 { font-family: var(--font-display); line-height: 1.12; letter-spacing: -0.02em; margin: 0; text-wrap: balance; }
+html[lang="bn"] h1, html[lang="bn"] h2, html[lang="bn"] h3, html[lang="bn"] h4 { font-family: "Hind Siliguri", var(--font-display); line-height: 1.3; letter-spacing: 0; }
+p { margin: 0; }
+img { max-width: 100%; display: block; }
+
+:where(a, button, input, textarea, summary, [tabindex]):focus-visible {
+  outline: 3px solid var(--focus);
+  outline-offset: 3px;
+  border-radius: 8px;
+}
+
+}
+
+@layer components {
+.skip-link {
+  position: absolute; left: 12px; top: -60px; z-index: 100;
+  background: var(--surface); color: var(--text); padding: 10px 16px; border-radius: 10px; border: 1px solid var(--border);
+}
+.skip-link:focus { top: 12px; }
+
+/* ---------- Layout ---------- */
+.wrap { width: min(100% - 2.5rem, 72rem); margin-inline: auto; }
+.section { padding-block: clamp(3.5rem, 8vw, 6.5rem); }
+.section-alt { background: var(--surface-2); }
+.lead { color: var(--muted); font-size: clamp(1.02rem, 1.6vw, 1.2rem); max-width: 40rem; }
+.h-page { font-size: clamp(2.2rem, 6vw, 4rem); font-weight: 700; }
+.h-section { font-size: clamp(1.7rem, 3.8vw, 2.6rem); font-weight: 700; }
+.text-gradient { background: var(--grad); -webkit-background-clip: text; background-clip: text; color: transparent; }
+.dark .text-gradient { background: linear-gradient(120deg, #b79cff, #8aa4ff); -webkit-background-clip: text; background-clip: text; }
+
+/* ---------- Surfaces ---------- */
+.card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 20px;
+  box-shadow: var(--shadow);
+}
+.chip {
+  display: inline-flex; align-items: center; gap: .4rem;
+  padding: .35rem .8rem; border-radius: 999px; font-size: .85rem; font-weight: 500;
+  background: var(--surface-2); color: var(--text); border: 1px solid var(--border);
+}
+
+/* ---------- Buttons ---------- */
+.btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: .55rem;
+  padding: .85rem 1.5rem; border-radius: 14px; font-weight: 600; font-size: 1rem;
+  border: 1px solid transparent; cursor: pointer; text-decoration: none;
+  transition: transform .2s ease, box-shadow .2s ease, background-color .2s ease, border-color .2s ease;
+}
+.btn:active { transform: scale(.97); }
+.btn-primary { background: var(--grad); color: #fff; box-shadow: 0 10px 24px -10px rgba(91, 70, 255, .7); }
+.btn-primary:hover { box-shadow: 0 14px 30px -10px rgba(91, 70, 255, .85); transform: translateY(-2px); }
+.btn-ghost { background: transparent; color: var(--text); border-color: var(--border); }
+.btn-ghost:hover { background: var(--surface-2); border-color: var(--accent-1); }
+.btn[disabled] { opacity: .65; cursor: not-allowed; transform: none; }
+
+.icon-btn {
+  display: inline-flex; align-items: center; justify-content: center;
+  width: 2.6rem; height: 2.6rem; border-radius: 12px; cursor: pointer;
+  background: var(--surface); color: var(--text); border: 1px solid var(--border);
+  transition: background-color .2s ease, border-color .2s ease;
+}
+.icon-btn:hover { background: var(--surface-2); border-color: var(--accent-1); }
+
+/* ---------- Form ---------- */
+.field label { display: block; font-weight: 600; margin-bottom: .4rem; font-size: .95rem; }
+.input {
+  width: 100%; padding: .8rem 1rem; border-radius: 12px; font: inherit; color: var(--text);
+  background: var(--bg); border: 1px solid var(--border);
+  transition: border-color .2s ease, box-shadow .2s ease;
+}
+.input::placeholder { color: var(--muted); opacity: .8; }
+.input:focus { outline: none; border-color: var(--focus); box-shadow: 0 0 0 3px color-mix(in srgb, var(--focus) 30%, transparent); }
+.input[aria-invalid="true"] { border-color: #e5484d; }
+.field-error { color: #c62d33; font-size: .88rem; margin-top: .35rem; }
+.dark .field-error { color: #ff8e91; }
+
+/* ---------- Misc ---------- */
+.hero-glow {
+  position: absolute; inset: 0; pointer-events: none; z-index: 0;
+  background:
+    radial-gradient(40rem 28rem at 85% 10%, color-mix(in srgb, var(--brand-1) 28%, transparent), transparent 70%),
+    radial-gradient(34rem 24rem at 0% 90%, color-mix(in srgb, var(--brand-2) 22%, transparent), transparent 70%);
+}
+.tile-mark {
+  display: grid; place-items: center; width: 3rem; height: 3rem; border-radius: 14px;
+  font-family: var(--font-display); font-weight: 800; font-size: 1.05rem; color: #fff;
+}
+.logo-mark { font-family: var(--font-display); font-size: 1.35rem; letter-spacing: -0.03em; white-space: nowrap; }
+html[lang="bn"] .logo-mark { font-family: "Hind Siliguri", var(--font-display); letter-spacing: 0; }
+
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  *, *::before, *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; }
+}
